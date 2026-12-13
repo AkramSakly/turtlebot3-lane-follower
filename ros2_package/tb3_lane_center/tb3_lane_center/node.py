@@ -1,4 +1,3 @@
-"""Camera segmentation and differential drive control for ROS 2 Humble."""
 from pathlib import Path
 import time
 

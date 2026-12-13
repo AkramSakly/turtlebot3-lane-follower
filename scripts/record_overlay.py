@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Record what the TurtleBot sees (/lane_overlay) to an MP4, with speed and mode text.
-
-Usage (PC, while the follower is running):
-    python3 ~/record_overlay.py                 # saves ~/Videos/robot_view_<time>.mp4
-    python3 ~/record_overlay.py my_demo.mp4     # custom file name
-Stop with Ctrl+C: the file is closed and saved.
-"""
 import os
 import sys
 import time
@@ -19,7 +12,7 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image
 
 FPS = 15
-SCALE = 3  # 256x192 overlay -> 768x576 video
+SCALE = 3
 
 
 class Recorder(Node):

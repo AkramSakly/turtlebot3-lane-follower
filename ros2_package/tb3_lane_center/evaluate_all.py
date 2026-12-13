@@ -1,12 +1,3 @@
-"""Compute ALL segmentation and lane-centre metrics for both U-Nets from the labelled ZIP.
-
-No training, no PyTorch needed (NumPy, Pillow, ONNX Runtime).
-
-    python3 evaluate_all.py /path/turtlebot3_autorace_dataset_to_fill.zip
-    python3 evaluate_all.py /path/dataset.zip --out results_all
-
-Writes <out>/metrics_all.json and <out>/metrics_all.md (tables to paste in the report).
-"""
 import argparse
 import json
 import sys

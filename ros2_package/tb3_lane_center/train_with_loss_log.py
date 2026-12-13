@@ -1,14 +1,3 @@
-"""Train a small U-Net on the supplied ZIP and LOG THE LOSS of every epoch.
-
-Same training as train.py, plus:
-  --label yellow_line | white_line   (train either network)
-  <out>/training_log.csv              epoch, train_loss, val_loss, val_bce, val_dice_loss,
-                                      val_iou, val_dice, val_precision, val_recall, threshold
-  test loss and test metrics added to <out>/metrics.json
-
-    python3 train_with_loss_log.py dataset.zip --label white_line --out ./run_white
-    python3 train_with_loss_log.py dataset.zip --label yellow_line --out ./run_yellow
-"""
 import argparse
 import copy
 import json
@@ -143,7 +132,7 @@ def main():
     test_eval = eval_split(net, tx, ty, threshold)
     val_eval = eval_split(net, vx, vy, threshold)
     train_eval = eval_split(net, x, y, threshold)
-    # Fold the selected probability threshold into the exported binary output.
+
     class Segmenter(nn.Module):
         def __init__(self, model):
             super().__init__()
@@ -175,7 +164,7 @@ def main():
                    train_eval=train_eval, validation_eval=val_eval, test_eval=test_eval)
     (args.out/'metrics.json').write_text(json.dumps(metrics, indent=2))
     print(metrics)
-    # First three held-out frames: RGB, reference mask, predicted mask over image.
+
     rows = []
     for im, ref, pred in zip(tx[:3], ty[:3,0], masks[:3]):
         rgb = im.permute(1,2,0).numpy()

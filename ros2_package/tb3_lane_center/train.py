@@ -1,4 +1,3 @@
-"""Train a small U-Net on the supplied ZIP. CPU training is sufficient."""
 import argparse
 import copy
 import json
@@ -96,7 +95,7 @@ def main():
             weights = copy.deepcopy(net.state_dict())
     net.load_state_dict(weights)
     net.eval()
-    # Fold the selected probability threshold into the exported binary output.
+
     class Segmenter(nn.Module):
         def __init__(self, model):
             super().__init__()
@@ -126,7 +125,7 @@ def main():
                    compared_pixels=masks.numel())
     (args.out/'metrics.json').write_text(json.dumps(metrics, indent=2))
     print(metrics)
-    # First three held-out frames: RGB, reference mask, predicted mask over image.
+
     rows = []
     for im, ref, pred in zip(tx[:3], ty[:3,0], masks[:3]):
         rgb = im.permute(1,2,0).numpy()

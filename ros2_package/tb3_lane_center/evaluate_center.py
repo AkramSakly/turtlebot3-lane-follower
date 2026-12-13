@@ -1,4 +1,3 @@
-"""Check lane midpoint against same-row ground-truth polygons in held-out frames."""
 import json
 import sys
 from pathlib import Path

@@ -34,5 +34,3 @@ def frames(archive, split, label_name="white_line"):
                 assert shape['shape_type'] == 'polygon'
                 ImageDraw.Draw(mask).polygon([tuple(p) for p in shape['points']], fill=1)
         yield np.asarray(im.resize(SIZE, getattr(Image, "Resampling", Image).BILINEAR)), np.array(mask.resize(SIZE, getattr(Image, 'Resampling', Image).NEAREST), dtype=bool)
-
-

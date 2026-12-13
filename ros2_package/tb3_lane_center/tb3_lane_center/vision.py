@@ -1,4 +1,3 @@
-"""Pair two marked boundaries in the same rows of the camera image."""
 import numpy as np
 
 SIZE = (256, 192)
@@ -10,7 +9,6 @@ def stripe_centers(row):
 
 
 def lane_band(yellow, white, top, bottom, side=1):
-    """side=+1: yellow left of white. side=-1: yellow right of white (inverse direction)."""
     h, w = yellow.shape
     samples = []
     for y in range(int(top*h), int(bottom*h)):
@@ -23,14 +21,14 @@ def lane_band(yellow, white, top, bottom, side=1):
         return None
     points = np.array(samples)
     med = np.median(points, axis=0)
-    # Reject bands where support jumps between different line markings.
+
     if np.max(np.median(np.abs(points[:,1:]-med[1:]), axis=0)) > .055*w:
         return None
     return tuple(float(k) for k in med) + (len(samples),)
 
 
 def _geometry_for_side(yellow, white, side):
-    # Find adjacent supported bands when a curve leaves the fixed lookahead area.
+
     bands = [lane_band(yellow, white, t, t+.05, side) for t in (.90,.85,.80,.75,.70,.65)]
     for near, ahead in zip(bands, bands[1:]):
         if near is None or ahead is None:
@@ -43,7 +41,6 @@ def _geometry_for_side(yellow, white, side):
 
 
 def lane_geometry(yellow, white, mode='auto'):
-    """mode: 'yellow_left', 'yellow_right' or 'auto' (pick the better-supported ordering)."""
     sides = {'yellow_left': (1,), 'yellow_right': (-1,), 'auto': (1, -1)}[mode]
     found = [g for g in (_geometry_for_side(yellow, white, s) for s in sides) if g is not None]
     if not found:
@@ -53,16 +50,11 @@ def lane_geometry(yellow, white, mode='auto'):
 
 
 def lane_side_of(geometry):
-    """+1 if yellow is left of white in this geometry, -1 otherwise."""
     near = geometry[0]
     return 1 if near[2] > near[1] else -1
 
 
 def recovery(yellow, white, side, min_pixels=40):
-    """Steering target when the two lines cannot be paired (e.g. inside a tight curve).
-
-    Uses the lower 45% of the image. side=+1 means yellow is on the left.
-    Returns the target x in pixels, or None when no line is usable."""
     h, w = yellow.shape
     top = int(.55*h)
     ys, xs = np.nonzero(yellow[top:])
@@ -72,20 +64,17 @@ def recovery(yellow, white, side, min_pixels=40):
     if ny >= min_pixels and nw >= min_pixels:
         return (yx + wx) / 2
     if ny >= min_pixels:
-        return yx + side*.35*w        # only yellow: lane lies on the white side
+        return yx + side*.35*w
     if nw >= min_pixels:
-        return wx - side*.35*w        # only white: lane lies on the yellow side
+        return wx - side*.35*w
     return None
 
 
 def _scale(speed):
-    """Steering gains were tuned at <=0.05 m/s. Faster -> proportionally stronger turning
-    (same path curvature), capped at 1.5 rad/s."""
     return max(1., speed/.05)
 
 
 def recovery_command(target_x, width, speed=.035):
-    """Smooth turn toward the target: no pivot, slower when turning hard."""
     k = _scale(speed)
     lim = min(1.5, .8*k)
     yaw = float(np.clip(k*2.0*(.5 - target_x/(width-1)), -lim, lim))
